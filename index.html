@@ -63,11 +63,17 @@
         Подборка обновлена 27 июля 2026
       </p>
 
+      <!-- Строки разбиты явно: при автопереносе смена размера шрифта роняла
+           «на ваших условиях» в одну строку, и заголовок становился шире -->
       <h1 class="hero__title" id="hero-title">
         <span class="hero__line">Деньги</span>
         <span class="hero__line hero__line--blur">
-          <span class="hero__blurbase">на ваших условиях</span>
-          <span class="hero__blurlayer" aria-hidden="true">на ваших условиях</span>
+          <span class="hero__blurbase">на ваших</span>
+          <span class="hero__blurlayer" aria-hidden="true">на ваших</span>
+        </span>
+        <span class="hero__line hero__line--blur">
+          <span class="hero__blurbase">условиях</span>
+          <span class="hero__blurlayer" aria-hidden="true">условиях</span>
         </span>
       </h1>
 
@@ -96,7 +102,7 @@
       <div class="ticker__track" id="ticker"><!-- заполняется из data.js --></div>
     </div>
     <button type="button" class="ticker__toggle" id="ticker-toggle" aria-pressed="false">
-      Остановить прокрутку
+      Остановить анимацию
     </button>
   </section>
 

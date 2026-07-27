@@ -283,6 +283,15 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
 /* Текст обязан лежать выше рисунка */
 .hero > .shell { position: relative; z-index: 1; }
 
+/* Полоса под сакуру: на узком экране она не помещается сбоку от текста,
+   поэтому получает собственное место между кнопками и цифрами. Класс ставит
+   скрипт — без него пустой дыры не будет. Порог 760px обязан совпадать с
+   wantBand() в script.js, иначе между 620 и 760 полосы нет, а ветку туда
+   всё равно отправляют — и она никогда не помещается. */
+@media (max-width: 759px) {
+  .js-sakura .stats { margin-top: 340px; }
+}
+
 /* В режиме высокой контрастности пиксели канвы не перекрашиваются системой:
    дерево осталось бы винным на чёрном фоне и ломало бы контраст текста */
 @media (forced-colors: active) {
@@ -320,9 +329,12 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
   z-index: -1;
 }
 
+/* Потолок снижен с 11.5rem: на 1000–1400px заголовок доезжал почти до правого
+   края и ветке оставалось меньше 300px. Так он всё ещё огромный, но рядом
+   помещается композиция */
 .hero__title {
   margin-top: 34px;
-  font-size: clamp(3.4rem, 12.5vw, 11.5rem);
+  font-size: clamp(3.2rem, 10.5vw, 9.5rem);
   font-weight: 600;
   line-height: .92;
   letter-spacing: -.045em;
@@ -390,10 +402,7 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
 }
 @media (max-width: 620px) {
   .stats { grid-template-columns: 1fr; gap: 22px; }
-  /* Полоса под сакуру: на узком экране она не помещается сбоку от текста,
-     поэтому получает собственное место между кнопками и цифрами.
-     Класс ставит скрипт — без него пустой дыры не будет */
-  .js-sakura .stats { margin-top: 340px; }
+  /* см. полосу под сакуру ниже — точка перелома у неё своя, 760px */
 }
 
 .scroll-hint {
@@ -565,11 +574,13 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
 
 .offer__top {
   display: flex;
+  flex-wrap: wrap;          /* бейдж уходит вниз, но не рвёт название банка */
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 .offer__partner {
+  white-space: nowrap;      /* иначе «АЛЬФА-БАНК» переносится пополам */
   font-size: 12px;
   letter-spacing: .16em;
   text-transform: uppercase;

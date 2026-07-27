@@ -7,6 +7,11 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Одна кнопка останавливает всё движение на странице: и ленту партнёров,
+  // и лепестки. Отдельный переключатель в герое ломал бы минимализм, а
+  // системная настройка «меньше движения» механизмом остановки не считается.
+  var motionPaused = false;
+
   // Скрывать блоки до появления можно только когда скрипт точно работает
   document.documentElement.classList.add('js-reveal');
 
@@ -78,9 +83,9 @@
     if (reduceMotion) { toggle.hidden = true; return; }
 
     toggle.addEventListener('click', function () {
-      var paused = box.classList.toggle('is-paused');
-      toggle.setAttribute('aria-pressed', String(paused));
-      toggle.textContent = paused ? 'Продолжить прокрутку' : 'Остановить прокрутку';
+      motionPaused = box.classList.toggle('is-paused');
+      toggle.setAttribute('aria-pressed', String(motionPaused));
+      toggle.textContent = motionPaused ? 'Включить анимацию' : 'Остановить анимацию';
     });
   })();
 
@@ -638,19 +643,29 @@
         }
       });
 
+      // У размытой строки заголовка краска расходится далеко за рамку глифов,
+      // а getClientRects отдаёт размер ДО фильтра. Без этого запаса ветка
+      // считала бы свободным место, где на самом деле лежит ореол заголовка.
+      var blurPx = Math.min(22, Math.max(9, window.innerWidth * 0.015));
+
       var range = document.createRange();
       var node;
       while ((node = walker.nextNode())) {
+        var blurred = node.parentElement.closest('.hero__line--blur');
+        // 2σ, а не 3σ: дальше этого у ореола остаётся меньше 5% плотности,
+        // защищать там уже нечего, а лишний запас вытеснял бы ветку за экран
+        var extra = blurred ? blurPx * 2 : 0;
+
         range.selectNodeContents(node);
         var rects = range.getClientRects();
         for (var i = 0; i < rects.length; i++) {
           var r = rects[i];
           if (!r.width || !r.height) continue;
           boxes.push({
-            l: r.left - base.left - 14,   // запас на скругления кнопок и пилюль
-            r: r.right - base.left + 14,
-            t: r.top - base.top - 8,
-            b: r.bottom - base.top + 8
+            l: r.left - base.left - 14 - extra,   // запас на скругления кнопок и пилюль
+            r: r.right - base.left + 14 + extra,
+            t: r.top - base.top - 8 - extra,
+            b: r.bottom - base.top + 8 + extra
           });
         }
       }
@@ -659,9 +674,13 @@
 
     var SWAY_MAX = 26;   // максимальный боковой снос лепестка
 
-    function clashes(x, y, w2, h2, boxes) {
-      // по горизонтали закладываем снос лепестков, по вертикали — воздух
-      var l = x - SWAY_MAX, r = x + w2 + 8, t = y - 10, b = y + h2 + 10;
+    function clashes(x, y, w2, h2, boxes, s) {
+      // Слева резервируем: снос лепестка + вылет его спрайта за центр +
+      // просвет шириной с цветок. Масштаб берём кандидатный, а не текущий —
+      // иначе на первом заходе считали бы по прошлой раскладке.
+      var ps = Math.max(3, s - 2);
+      var l = x - SWAY_MAX - 1.5 * ps - Math.max(40, 5 * s);
+      var r = x + w2 + 8, t = y - 10, b = y + h2 + 10;
       return boxes.some(function (o) {
         return l < o.r && r > o.l && t < o.b && b > o.t;
       });
@@ -705,31 +724,71 @@
       // Ни ветка, ни колонка падающих лепестков не имеют права оказаться под
       // текстом: винные пиксели за заголовком дают около 1,3:1.
       // Не поместилось — не рисуем вовсе.
-      var sizes = w >= 1100 ? [7, 5, 4] : w >= 760 ? [5, 4] : [4, 3];
+      // Заголовок перестаёт расти на 1472px, дальше правое поле только шире —
+      // поэтому верхняя граница именно тут, а не на 1600
+      var sizes = w >= 1500 ? [11, 9, 8, 7]
+                : w >= 1280 ? [9, 8, 7, 6]
+                : w >= 1100 ? [8, 7, 6, 5]
+                : w >= 900  ? [7, 6, 5, 4]
+                : w >= 760  ? [6, 5, 4]
+                            : [5, 4, 3];
+
+      // Ветка тянется к середине заголовка по вертикали — так она смотрится
+      // частью композиции, а не висит отдельно в верхнем углу
+      var titleEl = hero.querySelector('.hero__title');
+      var titleBox = titleEl ? titleEl.getBoundingClientRect() : null;
+      var wantCenter = titleBox
+        ? titleBox.top - base.top + titleBox.height / 2
+        : h * 0.35;
+
+      var bottom = Math.round(statsTop - 16);
       enabled = false;
 
+      // Крупный масштаб пробуем первым: берём самую большую ветку, которая
+      // ещё расходится с текстом
       for (var i = 0; i < sizes.length && !enabled; i++) {
         var s = sizes[i], tw = AW * s, th = AH * s;
-        var x = Math.round(w - tw);          // вплотную к краю: ветка уходит за экран
-        var candidates = [
-          // вверху справа, лепестки летят вдоль пустой правой колонки
-          { y: Math.round(Math.max(20, statsTop * 0.12)), bottom: Math.round(statsTop - 16) },
-          // на узком экране — в отведённой полосе между кнопками и цифрами
-          { y: Math.round(actionsBottom + 20), bottom: Math.round(statsTop - 16) }
-        ];
-        for (var k = 0; k < candidates.length; k++) {
-          var y = candidates[k].y, bottom = candidates[k].bottom;
+
+        // сначала позиции рядом с серединой заголовка, затем всё дальше от неё,
+        // и последним — полоса между кнопками и цифрами для узкого экрана
+        var ys = [];
+        for (var d = 0; d <= 360; d += 40) {
+          ys.push(Math.round(wantCenter - th / 2 - d));
+          if (d) ys.push(Math.round(wantCenter - th / 2 + d));
+        }
+        ys.push(Math.round(actionsBottom + 20));
+
+        // Ветка по замыслу уходит за край экрана. Поэтому если крупная не
+        // расходится с текстом впритык, сдвигаем её правее — часть срежет
+        // граница героя. Цветы остаются крупными, а заголовок свободен.
+        var bleeds = [0, 0.08, 0.16, 0.24, 0.32];
+
+        for (var k = 0; k < ys.length && !enabled; k++) {
+          var y = ys[k];
           if (y < 20 || y + th > h - 10) continue;
-          if (bottom - y < th + 40) continue;          // лепесткам негде лететь
-          // проверяем всю колонку целиком, а не только рамку ветки
-          if (clashes(x, y, tw, bottom - y, boxes)) continue;
-          scale = s; artX = x; artY = y; fallBottom = bottom; enabled = true;
-          break;
+          // Лепестки срываются с верхних 80% ветки, поэтому требовать место
+          // под всю её высоту незачем — из-за этого крупный масштаб молча
+          // отбраковывался и ветка всегда получалась мелкой
+          if (bottom - (y + th * 0.8) < 120) continue;
+
+          for (var q = 0; q < bleeds.length; q++) {
+            var x = Math.round(w - tw + tw * bleeds[q]);
+            if (w - x < tw * 0.68) continue;           // за экран уходит не больше трети
+            // проверяем всю колонку целиком, а не только рамку ветки
+            if (clashes(x, y, tw, bottom - y, boxes, s)) continue;
+            scale = s; artX = x; artY = y; fallBottom = bottom; enabled = true;
+            break;
+          }
         }
       }
 
       canvas.style.display = enabled ? '' : 'none';
       if (!enabled) { petals.length = 0; return; }
+
+      // видно в инспекторе, каким масштабом и где встала ветка
+      canvas.dataset.scale = scale;
+      canvas.dataset.x = artX;
+      canvas.dataset.y = artY;
 
       drawTree();
       paint();
@@ -744,8 +803,8 @@
 
     function spawn() {
       petals.push({
-        // срываются с самой ветки, а не с пустого места над ней
-        x: artX + Math.random() * AW * scale,
+        // срываются с самой ветки, но только с видимой её части
+        x: artX + Math.random() * (Math.min(AW * scale, hero.clientWidth - artX)),
         y: artY + Math.random() * AH * scale * 0.8,
         vy: 14 + Math.random() * 16,          // медленно: это фон, а не снегопад
         sway: 10 + Math.random() * 16,
@@ -764,6 +823,9 @@
       if (!enabled) { requestAnimationFrame(frame); return; }
       paint();
 
+      // Кнопка в ленте останавливает и лепестки: ветка остаётся, движение — нет
+      if (motionPaused) { requestAnimationFrame(frame); return; }
+
       // Потолок считаем от высоты колонки: на длинном пути лепесток живёт
       // втрое дольше, и фиксированные 12 превращали «иногда» в морось
       var cap = Math.max(3, Math.min(8, Math.round((fallBottom - artY) / 130)));
@@ -780,8 +842,10 @@
 
         if (p.y > fallBottom) { petals.splice(i, 1); continue; }
 
-        // страховка: снос не должен занести лепесток на текст
-        var x = Math.max(artX - SWAY_MAX,
+        // Ограничиваем нарисованную краску, а не центр спрайта: спрайт рисуется
+        // левее своего центра, и без поправки лепесток залезал бы дальше, чем
+        // зарезервировано в clashes()
+        var x = Math.max(artX - SWAY_MAX + 1.5 * ps,
                          p.x + Math.sin(p.y / 100 * p.freq + p.phase) * p.sway);
         var fade = Math.min(1, (fallBottom - p.y) / 110); // растворяется, а не обрывается
 
@@ -803,6 +867,11 @@
     // шрифта и перевёрстке блока, а от них зависит, где стоит текст
     var resizeTimer;
     function relayout() {
+      // Прячем сразу, а считаем — с задержкой. Иначе те 180 мс, пока текст уже
+      // перетёк, а ветка стоит по старому расчёту, она лежала бы под буквами.
+      enabled = false;
+      canvas.style.display = 'none';
+
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         petals.length = 0;
