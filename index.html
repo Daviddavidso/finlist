@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ФИНЛИСТ — витрина финансовых предложений: ОСАГО, карты, займы, вклады</title>
+<meta name="description" content="Подборка предложений банков и страховых компаний: ОСАГО, дебетовые и кредитные карты, займы, вклады и счета для бизнеса. Сравните условия и оформите онлайн.">
+<!-- ПРЕВЬЮ. Условия офферов — образец, партнёрские ссылки ещё не подставлены,
+     поэтому страница закрыта от поисковиков. Удалите строку ниже, когда
+     заполните data.js реальными данными и ссылками. -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Перейти к основному содержимому</a>
+
+<!-- Вертикальная модульная сетка — чистая декорация -->
+<div class="grid-lines" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<header class="site-header">
+  <div class="shell site-header__inner">
+    <a class="brand" href="#main">
+      <span class="brand__mark" aria-hidden="true">Ф</span>
+      <span class="brand__name">ФИНЛИСТ</span>
+    </a>
+
+    <nav class="nav" aria-label="Основная навигация">
+      <ul class="nav__list">
+        <li><a href="#offers">Офферы</a></li>
+        <li><a href="#how">Как это работает</a></li>
+        <li><a href="#faq">Вопросы</a></li>
+        <li><a href="#lead">Заявка</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn--dark btn--sm site-header__cta" href="#offers">
+      Смотреть офферы
+      <svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <canvas class="hero__sakura" id="sakura" aria-hidden="true"></canvas>
+
+    <div class="shell">
+      <p class="meta-row">
+        <span class="meta">01 / Витрина</span>
+        <span class="meta meta--center">Финансовые предложения партнёров</span>
+        <span class="meta">2026</span>
+      </p>
+
+      <p class="pill">
+        <span class="pill__dot" aria-hidden="true"></span>
+        Подборка обновлена 27 июля 2026
+      </p>
+
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__line">Деньги</span>
+        <span class="hero__line hero__line--blur">
+          <span class="hero__blurbase">на ваших условиях</span>
+          <span class="hero__blurlayer" aria-hidden="true">на ваших условиях</span>
+        </span>
+      </h1>
+
+      <p class="hero__lead">
+        ОСАГО, карты, займы, вклады и счета для бизнеса — собраны в одной витрине.
+        Сравнивайте условия и оформляйте онлайн, без очередей и звонков менеджеров.
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--dark" href="#offers">
+          Смотреть офферы
+          <svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="#how">Как это работает</a>
+      </div>
+
+      <ul class="stats" id="stats" role="list" aria-label="Коротко о витрине"><!-- заполняется из data.js --></ul>
+    </div>
+
+    <p class="scroll-hint" aria-hidden="true"><span>Листайте</span></p>
+  </section>
+
+  <!-- ================= БЕГУЩАЯ СТРОКА ================= -->
+  <section class="ticker" aria-label="Партнёры витрины">
+    <div class="ticker__box" id="ticker-box">
+      <div class="ticker__track" id="ticker"><!-- заполняется из data.js --></div>
+    </div>
+    <button type="button" class="ticker__toggle" id="ticker-toggle" aria-pressed="false">
+      Остановить прокрутку
+    </button>
+  </section>
+
+  <!-- ================= ОФФЕРЫ ================= -->
+  <section class="section" id="offers" aria-labelledby="offers-title">
+    <div class="shell">
+      <p class="meta-row meta-row--section">
+        <span class="meta">02 / Каталог</span>
+        <span class="meta">Обновляется еженедельно</span>
+      </p>
+
+      <div class="section__head">
+        <h2 class="section__title" id="offers-title">Актуальные предложения</h2>
+        <p class="section__lead">
+          Каждая карточка ведёт на официальный сайт банка или страховой.
+          Мы ничего не продаём и не берём комиссию с вас.
+        </p>
+      </div>
+
+      <div class="filters">
+        <h3 class="visually-hidden" id="filters-title">Фильтр по категориям</h3>
+        <div class="filters__row" role="group" aria-labelledby="filters-title" id="filters"><!-- из data.js --></div>
+        <p class="filters__count" id="offers-count"></p>
+      </div>
+
+      <p class="offers__note">Все предложения открываются в новой вкладке на сайте партнёра.</p>
+
+      <ul class="offers" id="offers-grid" role="list"><!-- из data.js --></ul>
+    </div>
+  </section>
+
+  <!-- ================= КАК ЭТО РАБОТАЕТ ================= -->
+  <section class="section section--alt" id="how" aria-labelledby="how-title">
+    <div class="shell">
+      <p class="meta-row meta-row--section">
+        <span class="meta">03 / Процесс</span>
+        <span class="meta">4 шага</span>
+      </p>
+
+      <div class="section__head">
+        <h2 class="section__title" id="how-title">Как это работает</h2>
+        <p class="section__lead">Без регистрации, без анкет и без ожидания ответа.</p>
+      </div>
+
+      <ol class="steps" role="list">
+        <li class="step reveal">
+          <p class="step__num" aria-hidden="true">01</p>
+          <h3 class="step__title">Выбираете продукт</h3>
+          <p class="step__text">ОСАГО, карту, займ, вклад или расчётный счёт — фильтр сверху сузит список до нужной категории.</p>
+        </li>
+        <li class="step reveal">
+          <p class="step__num" aria-hidden="true">02</p>
+          <h3 class="step__title">Сравниваете условия</h3>
+          <p class="step__text">Ставка, лимит, срок и бонус вынесены на карточку — не нужно открывать десять сайтов подряд.</p>
+        </li>
+        <li class="step reveal">
+          <p class="step__num" aria-hidden="true">03</p>
+          <h3 class="step__title">Переходите к партнёру</h3>
+          <p class="step__text">Оформление происходит на официальном сайте банка или страховой. Свои данные вы вводите только там.</p>
+        </li>
+        <li class="step reveal">
+          <p class="step__num" aria-hidden="true">04</p>
+          <h3 class="step__title">Получаете результат</h3>
+          <p class="step__text">Полис приходит на почту, карта — курьером или в приложении. В офис ехать не нужно.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= ПОЧЕМУ ЗДЕСЬ ================= -->
+  <section class="section" id="trust" aria-labelledby="trust-title">
+    <div class="shell">
+      <p class="meta-row meta-row--section">
+        <span class="meta">04 / Принципы</span>
+        <span class="meta">Честно о том, как всё устроено</span>
+      </p>
+
+      <div class="section__head">
+        <h2 class="section__title" id="trust-title">Почему здесь</h2>
+      </div>
+
+      <ul class="cards" role="list">
+        <li class="card reveal">
+          <h3 class="card__title">Только официальные партнёры</h3>
+          <p class="card__text">В подборке — банки с лицензией ЦБ и страховые из реестра РСА. Никаких «серых» посредников и перекупщиков полисов.</p>
+        </li>
+        <li class="card reveal">
+          <h3 class="card__title">Цена та же, что напрямую</h3>
+          <p class="card__text">Наценки нет. Партнёр платит нам за переход, а вы получаете стандартные условия банка — иногда с бонусом за оформление по ссылке.</p>
+        </li>
+        <li class="card reveal">
+          <h3 class="card__title">Мы не собираем ваши данные</h3>
+          <p class="card__text">Паспорт, номер авто и реквизиты вы вводите на сайте партнёра. У нас нет ни анкет, ни базы клиентов, ни колл-центра.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section section--alt" id="faq" aria-labelledby="faq-title">
+    <div class="shell shell--narrow">
+      <p class="meta-row meta-row--section">
+        <span class="meta">05 / Вопросы</span>
+        <span class="meta">6 ответов</span>
+      </p>
+
+      <div class="section__head">
+        <h2 class="section__title" id="faq-title">Частые вопросы</h2>
+      </div>
+
+      <div class="faq">
+        <div class="faq__item">
+          <h3>
+            <button type="button" class="faq__q" aria-expanded="true" aria-controls="faq-p1" id="faq-b1">
+              <span>Пользоваться витриной платно?</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="faq__a" id="faq-p1" role="region" aria-labelledby="faq-b1">
+            <p>Нет. Для вас всё бесплатно. Мы зарабатываем на партнёрских отчислениях: банк или страховая платят за клиента, который пришёл по ссылке. На стоимость продукта это не влияет.</p>
+          </div>
+        </div>
+
+        <div class="faq__item">
+          <h3>
+            <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-p2" id="faq-b2">
+              <span>Почему условия в карточке и на сайте банка отличаются?</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="faq__a" id="faq-p2" role="region" aria-labelledby="faq-b2" hidden>
+            <p>Банки меняют тарифы чаще, чем обновляется подборка, а часть условий зависит от вашей кредитной истории и региона. Итоговое предложение всегда то, которое вы видите на сайте партнёра при оформлении.</p>
+          </div>
+        </div>
+
+        <div class="faq__item">
+          <h3>
+            <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-p3" id="faq-b3">
+              <span>Как быстро приходит полис или карта?</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="faq__a" id="faq-p3" role="region" aria-labelledby="faq-b3" hidden>
+            <p>Электронный полис ОСАГО приходит на почту сразу после оплаты. Карту привозит курьер — обычно на следующий день в крупных городах. Займ зачисляется на карту в течение нескольких минут после одобрения.</p>
+          </div>
+        </div>
+
+        <div class="faq__item">
+          <h3>
+            <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-p4" id="faq-b4">
+              <span>Что делать, если банк отказал?</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="faq__a" id="faq-p4" role="region" aria-labelledby="faq-b4" hidden>
+            <p>Отказ одного банка не означает отказ везде — скоринг у всех разный. Попробуйте предложение из той же категории с пометкой «Высокая одобряемость» или оставьте заявку на подбор, и мы предложим варианты под вашу ситуацию.</p>
+          </div>
+        </div>
+
+        <div class="faq__item">
+          <h3>
+            <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-p5" id="faq-b5">
+              <span>Вы храните мои персональные данные?</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="faq__a" id="faq-p5" role="region" aria-labelledby="faq-b5" hidden>
+            <p>Нет. Анкеты заполняются на стороне банка или страховой. Единственное, что можете оставить нам вы сами — имя и контакт в форме заявки, чтобы мы ответили. Эти данные не передаются третьим лицам.</p>
+          </div>
+        </div>
+
+        <div class="faq__item">
+          <h3>
+            <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-p6" id="faq-b6">
+              <span>Можно предложить свой оффер для размещения?</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="faq__a" id="faq-p6" role="region" aria-labelledby="faq-b6" hidden>
+            <p>Да, витрина открыта для партнёров. Напишите через форму ниже — выберите пункт «Сотрудничество» и коротко опишите продукт и условия.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ЗАЯВКА ================= -->
+  <section class="section" id="lead" aria-labelledby="lead-title">
+    <div class="shell shell--narrow">
+      <p class="meta-row meta-row--section">
+        <span class="meta">06 / Заявка</span>
+        <span class="meta">Ответ в течение дня</span>
+      </p>
+
+      <div class="section__head">
+        <h2 class="section__title" id="lead-title">Не нашли подходящее — подберём</h2>
+        <p class="section__lead">
+          Опишите задачу: нужен полис на конкретное авто, карта под кэшбэк или счёт для новой компании.
+          Ответим в телеграм и пришлём два-три варианта.
+        </p>
+        <p class="section__note">
+          Сервер здесь не нужен: форма соберёт готовое сообщение и откроет чат в телеграме —
+          останется нажать «Отправить».
+        </p>
+      </div>
+
+      <form class="form" id="lead-form" novalidate>
+        <!-- Без role="alert": сюда уводится фокус, а живой регион + перевод фокуса
+             дают наложение речи. Объявление обеспечивает сам фокус. -->
+        <div
+          class="form__summary"
+          id="form-summary"
+          tabindex="-1"
+          hidden>
+          <p class="form__summary-title">Проверьте, пожалуйста, поля:</p>
+          <ul id="form-summary-list"></ul>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="name">Как к вам обращаться</label>
+          <input class="field__input" type="text" id="name" name="name" autocomplete="given-name"
+                 required aria-describedby="name-error">
+          <p class="field__error" id="name-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="contact">Телеграм или телефон</label>
+          <input class="field__input" type="text" id="contact" name="contact" autocomplete="tel"
+                 required aria-describedby="contact-hint contact-error">
+          <p class="field__hint" id="contact-hint">Например: @danil или +7 900 000-00-00</p>
+          <p class="field__error" id="contact-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="topic">Что интересует</label>
+          <select class="field__input field__input--select" id="topic" name="topic" required aria-describedby="topic-error">
+            <option value="">Выберите из списка</option>
+            <option value="osago">ОСАГО или КАСКО</option>
+            <option value="cards">Дебетовая или кредитная карта</option>
+            <option value="loans">Займ или кредит</option>
+            <option value="deposits">Вклад, накопительный счёт</option>
+            <option value="business">Счёт и сервисы для бизнеса</option>
+            <option value="partner">Сотрудничество, размещение оффера</option>
+          </select>
+          <p class="field__error" id="topic-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="comment">Комментарий <span class="field__optional">— необязательно</span></label>
+          <textarea class="field__input field__input--area" id="comment" name="comment" rows="4"></textarea>
+        </div>
+
+        <div class="field field--check">
+          <input class="field__check" type="checkbox" id="consent" name="consent" required aria-describedby="consent-error">
+          <label class="field__checklabel" for="consent">
+            Согласен на обработку контактных данных для ответа на заявку
+          </label>
+          <p class="field__error" id="consent-error" hidden></p>
+        </div>
+
+        <button class="btn btn--dark btn--wide" type="submit">
+          Отправить заявку
+          <svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <p class="form__success" id="form-success" role="status" tabindex="-1" hidden></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="site-footer__top">
+      <a class="brand brand--footer" href="#main">
+        <span class="brand__mark" aria-hidden="true">Ф</span>
+        <span class="brand__name">ФИНЛИСТ</span>
+      </a>
+      <nav aria-label="Навигация в подвале">
+        <ul class="site-footer__nav">
+          <li><a href="#offers">Офферы</a></li>
+          <li><a href="#how">Как это работает</a></li>
+          <li><a href="#faq">Вопросы</a></li>
+          <li><a href="#lead">Заявка</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <p class="site-footer__disclaimer">
+      ФИНЛИСТ не является банком, страховой или микрофинансовой организацией и не оказывает
+      финансовых услуг. Сайт размещает предложения партнёров и может получать вознаграждение
+      за переход по ссылке. Информация носит справочный характер и не является публичной офертой —
+      актуальные тарифы и условия смотрите на сайте партнёра. 18+
+    </p>
+
+    <p class="site-footer__legal">© 2026 ФИНЛИСТ</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
