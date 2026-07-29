@@ -22,6 +22,10 @@
 
     STATS.forEach(function (s) {
       var li = document.createElement('li');
+      // подпись может быть тремя формами — склоняем по числу
+      var text = Array.isArray(s.label)
+        ? plural(s.value, s.label[0], s.label[1], s.label[2])
+        : s.label;
 
       // Бегущая цифра скрыта от скринридера — иначе он читает промежуточные
       // значения. Итог отдаём один раз обычным текстом.
@@ -38,11 +42,11 @@
       var label = document.createElement('p');
       label.className = 'stats__label';
       label.setAttribute('aria-hidden', 'true');
-      label.textContent = s.label;
+      label.textContent = text;
 
       var sr = document.createElement('p');
       sr.className = 'visually-hidden';
-      sr.textContent = s.value + (s.suffix || '') + ' — ' + s.label;
+      sr.textContent = s.value + (s.suffix || '') + ' — ' + text;
 
       li.appendChild(value);
       li.appendChild(label);
@@ -128,19 +132,43 @@
     title.textContent = offer.title;
     li.appendChild(title);
 
-    var bonus = document.createElement('p');
-    bonus.className = 'offer__bonus';
-    bonus.textContent = offer.bonus;
-    li.appendChild(bonus);
+    var preset = DEFAULTS[offer.cat] || { bullets: [] };
+
+    // Акцентная строка появляется только когда есть реальное условие в note.
+    // Иначе она дублировала бы заголовок карточки.
+    if (offer.note) {
+      var bonus = document.createElement('p');
+      bonus.className = 'offer__bonus';
+      bonus.textContent = offer.note;
+      li.appendChild(bonus);
+    }
 
     var list = document.createElement('ul');
     list.className = 'offer__list';
-    offer.bullets.forEach(function (text) {
+    list.setAttribute('role', 'list');   // list-style:none снимает семантику в WebKit
+    (offer.bullets || preset.bullets).forEach(function (text) {
       var item = document.createElement('li');
       item.textContent = text;
       list.appendChild(item);
     });
     li.appendChild(list);
+
+    // Маркировка рекламы: токен берём прямо из партнёрской ссылки, чтобы он
+    // не разъезжался с ней. Нет токена — нет и строки: половинчатая
+    // «Реклама.» без идентификатора хуже, чем её отсутствие.
+    // Токен не раскодируем: erid всегда буквы и цифры, а decodeURIComponent
+    // на битой строке бросает исключение и обрушил бы отрисовку всей сетки.
+    var erid = ((offer.url || '').match(/[?&]erid=([^&#]+)/) || [])[1];
+    if (erid && !/^[A-Za-z0-9]+$/.test(erid)) {
+      console.warn('Пропущен erid неожиданного вида у оффера:', offer.partner, erid);
+      erid = null;
+    }
+    if (erid) {
+      var ad = document.createElement('p');
+      ad.className = 'offer__ad';
+      ad.textContent = 'Реклама. erid: ' + erid;
+      li.appendChild(ad);
+    }
 
     var cta = document.createElement('p');
     cta.className = 'offer__cta';
@@ -189,19 +217,22 @@
     }
 
     var label = CATEGORIES.filter(function (c) { return c.id === cat; })[0];
-    countEl.textContent = list.length + ' ' +
+    var text = list.length + ' ' +
       plural(list.length, 'предложение', 'предложения', 'предложений') +
       (cat === 'all' ? '' : ' в категории «' + (label ? label.label : cat) + '»');
+    // не переписываем узел тем же текстом — иначе повторный клик по уже
+    // выбранному фильтру объявляет счётчик заново
+    if (countEl.textContent !== text) countEl.textContent = text;
 
     observeReveals(grid);
 
-    // Живой регион включаем только после первой отрисовки: иначе скринридер
-    // зачитает стартовое «15 предложений» при загрузке страницы
-    // setTimeout, а не requestAnimationFrame: в фоновой вкладке rAF заморожен,
-    // и роль тогда не назначилась бы вовсе
+    // Регион живой с самого начала (role стоит в разметке), а стартовое
+    // значение глушим через aria-busy — иначе скринридер зачитает счётчик
+    // при загрузке страницы.
+    // setTimeout, а не requestAnimationFrame: в фоновой вкладке rAF заморожен.
     if (firstPaint) {
       firstPaint = false;
-      setTimeout(function () { countEl.setAttribute('role', 'status'); }, 60);
+      setTimeout(function () { countEl.setAttribute('aria-busy', 'false'); }, 60);
     }
   }
 

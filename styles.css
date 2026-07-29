@@ -623,6 +623,21 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
   width: 8px; height: 1px;
   background: var(--accent);
 }
+/* Маркировка рекламы — обязательный по закону текст, поэтому обычным
+   размером и контрастом, а не мелкой серой сноской */
+.offer__ad {
+  margin-top: auto;
+  padding-top: 14px;
+  /* rem, а не px: px игнорирует настройку минимального размера шрифта в
+     браузере. И не мельче маркетинговых пунктов выше — обязательная по
+     закону строка не должна выглядеть мелким шрифтом */
+  font-size: .9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);      /* 6.6:1 на карточке */
+  overflow-wrap: anywhere;     /* токен длинный и не переносится сам */
+}
+.offer__ad + .offer__cta { margin-top: 0; }
+
 .offer__cta { margin-top: auto; padding-top: 6px; }
 .offer__link {
   display: inline-flex;
